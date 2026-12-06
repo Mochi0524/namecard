@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
@@ -58,7 +58,7 @@
   </div>
 
   <div class="btns">
-    <button class="share" id="shareBtn">分享我的名片給朋友</button>
+    <button class="share" id="shareBtn">分享我的名片</button>
     <a class="btn link" href="https://www.ntust.edu.tw/" target="_blank">台科大官網</a>
   </div>
 </div>
@@ -67,29 +67,74 @@
   // 到 LINE Developers 建立 LIFF App 後，把 LIFF ID 貼在這裡
   const LIFF_ID = "2013016231-FBOJdrNq";
 
-  // 分享出去的名片（Flex Message）
+  // ====== 名片內容設定（空字串 "" 的按鈕/資訊不會顯示）======
+  const CARD = {
+    heroColors: ["#1f3a5f", "#3b6ea5", "#f2a900"],   // 圖片區先用純色，之後換成照片
+    heroImages: ["", "", ""],                        // 之後填圖片網址 (https://...)
+    p1: {
+      title: "潘溱枻",
+      desc: "國立臺灣科技大學 營建管理系",
+      info: ["手機：", "Email：", "其他："],           // 填完整，例如 "手機：0912-345-678"；只有冒號的會被略過
+      lineUrl: "",                                    // 加好友連結，例如 https://line.me/ti/p/~你的ID
+      email: ""                                       // 例如 abc@gmail.com
+    },
+    p2: {
+      title: "我在做的事",
+      desc: "（請填一兩句話介紹自己）",
+      btnLabel: "了解更多",
+      url: ""
+    },
+    p3: {
+      title: "BIM 自動化建模研究",
+      desc: "（請填一兩句話說明作品或經歷）",
+      btnLabel: "查看作品",
+      url: ""                                         // 例如 GitHub 連結
+    }
+  };
+
+  function hero(i) {
+    const img = CARD.heroImages[i];
+    if (img) {
+      return { type: "image", url: img, size: "full", aspectRatio: "20:13", aspectMode: "cover" };
+    }
+    return { type: "box", layout: "vertical", height: "130px", backgroundColor: CARD.heroColors[i], contents: [{ type: "filler" }] };
+  }
+
+  function bubble(i, title, desc, infoLines, primary, secondary) {
+    const body = [
+      { type: "text", text: title, weight: "bold", size: "xl", color: "#1f3a5f", wrap: true },
+      { type: "text", text: desc, size: "sm", color: "#666666", wrap: true, margin: "md" }
+    ];
+    (infoLines || []).forEach(t => body.push({ type: "text", text: t, size: "xs", color: "#888888", wrap: true, margin: "sm" }));
+    const footer = [];
+    if (primary) footer.push({ type: "button", style: "primary", color: "#06c755", height: "sm",
+      action: { type: "uri", label: primary.label, uri: primary.uri } });
+    if (secondary) footer.push({ type: "button", style: "link", height: "sm",
+      action: { type: "uri", label: secondary.label, uri: secondary.uri } });
+    const b = {
+      type: "bubble",
+      hero: hero(i),
+      body: { type: "box", layout: "vertical", contents: body }
+    };
+    if (footer.length) b.footer = { type: "box", layout: "vertical", spacing: "sm", contents: footer };
+    return b;
+  }
+
+  // 分享出去的名片（Flex carousel）
   function buildFlex() {
+    const c = CARD;
+    const info = c.p1.info.filter(t => t.replace(/[：:\s]/g, "").length > t.split(/[：:]/)[0].length);
+    const b1 = bubble(0, c.p1.title, c.p1.desc, info,
+      c.p1.lineUrl ? { label: "加 LINE 聯絡", uri: c.p1.lineUrl } : null,
+      c.p1.email ? { label: "寄 Email", uri: "mailto:" + c.p1.email } : null);
+    const b2 = bubble(1, c.p2.title, c.p2.desc, [],
+      c.p2.url ? { label: c.p2.btnLabel, uri: c.p2.url } : null, null);
+    const b3 = bubble(2, c.p3.title, c.p3.desc, [],
+      c.p3.url ? { label: c.p3.btnLabel, uri: c.p3.url } : null, null);
     return {
       type: "flex",
       altText: "潘溱枻的電子名片",
-      contents: {
-        type: "bubble",
-        body: {
-          type: "box", layout: "vertical", spacing: "md",
-          contents: [
-            { type: "text", text: "潘溱枻", weight: "bold", size: "xl", color: "#1f3a5f" },
-            { type: "text", text: "國立臺灣科技大學", size: "sm", color: "#666666" },
-            { type: "text", text: "營建管理系", size: "sm", color: "#666666" }
-          ]
-        },
-        footer: {
-          type: "box", layout: "vertical",
-          contents: [{
-            type: "button", style: "primary", color: "#06c755",
-            action: { type: "uri", label: "查看名片", uri: "https://liff.line.me/" + LIFF_ID }
-          }]
-        }
-      }
+      contents: { type: "carousel", contents: [b1, b2, b3] }
     };
   }
 
