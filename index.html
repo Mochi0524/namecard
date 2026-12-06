@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潘溱枻 | 電子名片</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1f3a5f, #3b6ea5);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; padding: 20px;
+  }
+  .card {
+    width: 100%; max-width: 360px; background: #fff; border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.3); overflow: hidden; text-align: center;
+  }
+  .top { background: #f2a900; height: 90px; }
+  .avatar {
+    width: 110px; height: 110px; border-radius: 50%; border: 5px solid #fff;
+    background: #1f3a5f; color: #fff; font-size: 44px; line-height: 100px;
+    margin: -55px auto 0; overflow: hidden; display: block;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  h1 { margin-top: 14px; font-size: 26px; color: #1f3a5f; }
+  .sub { color: #666; margin-top: 6px; font-size: 15px; line-height: 1.6; }
+  .tag {
+    display: inline-block; margin-top: 12px; padding: 4px 14px; border-radius: 20px;
+    background: #eaf1fa; color: #1f3a5f; font-size: 13px;
+  }
+  .info { text-align: left; margin: 20px 28px 0; font-size: 14px; color: #333; }
+  .info div { padding: 10px 0; border-bottom: 1px solid #eee; }
+  .info b { color: #1f3a5f; margin-right: 8px; }
+  .btns { padding: 22px 28px 28px; display: grid; gap: 10px; }
+  button, a.btn {
+    display: block; width: 100%; padding: 12px; border: 0; border-radius: 10px;
+    font-size: 15px; cursor: pointer; text-decoration: none; text-align: center;
+  }
+  .share { background: #06c755; color: #fff; }
+  .link { background: #eaf1fa; color: #1f3a5f; }
+  .hello { font-size: 12px; color: #999; margin-top: 8px; min-height: 16px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top"></div>
+  <div class="avatar" id="avatar">潘</div>
+  <h1>潘溱枻</h1>
+  <p class="sub">國立臺灣科技大學<br>營建管理系</p>
+  <span class="tag">Construction Management</span>
+  <p class="hello" id="hello"></p>
+
+  <div class="info">
+    <div><b>學校</b>國立臺灣科技大學</div>
+    <div><b>科系</b>營建管理系</div>
+    <!-- 可自行新增：Email、電話、IG 等 -->
+  </div>
+
+  <div class="btns">
+    <button class="share" id="shareBtn">分享我的名片給朋友</button>
+    <a class="btn link" href="https://www.ntust.edu.tw/" target="_blank">台科大官網</a>
+  </div>
+</div>
+
+<script>
+  // 到 LINE Developers 建立 LIFF App 後，把 LIFF ID 貼在這裡
+  const LIFF_ID = "YOUR_LIFF_ID";
+
+  // 分享出去的名片（Flex Message）
+  function buildFlex() {
+    return {
+      type: "flex",
+      altText: "潘溱枻的電子名片",
+      contents: {
+        type: "bubble",
+        body: {
+          type: "box", layout: "vertical", spacing: "md",
+          contents: [
+            { type: "text", text: "潘溱枻", weight: "bold", size: "xl", color: "#1f3a5f" },
+            { type: "text", text: "國立臺灣科技大學", size: "sm", color: "#666666" },
+            { type: "text", text: "營建管理系", size: "sm", color: "#666666" }
+          ]
+        },
+        footer: {
+          type: "box", layout: "vertical",
+          contents: [{
+            type: "button", style: "primary", color: "#06c755",
+            action: { type: "uri", label: "查看名片", uri: "https://liff.line.me/" + LIFF_ID }
+          }]
+        }
+      }
+    };
+  }
+
+  async function main() {
+    try {
+      await liff.init({ liffId: LIFF_ID });
+      if (liff.isLoggedIn()) {
+        const p = await liff.getProfile();
+        document.getElementById("hello").textContent = "Hi，" + p.displayName;
+      }
+    } catch (e) {
+      console.log("LIFF 尚未設定或初始化失敗：", e);
+    }
+  }
+
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    try {
+      if (!liff.isApiAvailable("shareTargetPicker")) {
+        alert("請在 LINE 內開啟此名片才能分享");
+        return;
+      }
+      await liff.shareTargetPicker([buildFlex()]);
+    } catch (e) {
+      alert("請在 LINE 內開啟此名片才能分享");
+    }
+  });
+
+  main();
+</script>
+</body>
+</html>
